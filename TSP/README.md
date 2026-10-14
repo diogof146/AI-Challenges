@@ -1,41 +1,58 @@
-# TSP (Traveling Salesman Problem) Solvers
+# Travelling Salesman Problem
 
-This repository contains a collection of Python scripts exploring different algorithmic approaches to solving the Traveling Salesman Problem (TSP). The goal of this project was to progressively improve execution speed and mathematical efficiency to find the shortest possible route across various city datasets.
+My solvers for the TSP challenge of the Artificial Intelligence course. Given any set of n cities
+(as (x, y) coordinates), `student_solver(env)` has to return a tour that visits every city once and
+comes back to the start, as short as possible. `env.evaluate(tour)` gives its length and `env.plot(tour)` draws
+it.
 
-We have provided a few different solutions to the Traveling Salesman Problem. They yield different results in terms of path structures and total lengths; some prioritize execution speed, while others focus on deep mathematical optimization.
+This was the first challenge, and I worked on it by writing one solver, seeing where it fell short
+and writing the next one. Every file is a complete, runnable copy of the starter (`starting_point.py`)
+with its own `student_solver`, so each step of that progression is kept.
 
-## The Recommendation
+## Running it
 
-If you are looking for the strongest, most competitive solver in this repository, run **`3optmodified_final.py`**.
+```bash
+python3 3optmodified_final.py      # the final solver
+python3 genetic_algorithm.py       # the evolutionary alternative
+```
 
-This script uses a mathematical approach. It builds an initial outline using Farthest Insertion and then relentlessly optimizes it using an Iterated 3-Opt search coupled with Double-Bridge kicks to escape local minimums. Crucially, it includes a strict **60-second execution timer** (which can be edited), ensuring it never times out on heavy datasets while virtually guaranteeing a highly optimized submission.
+Each file has a `MODE` at the bottom: `"fixed"` runs a fixed set of cities, so results can be
+compared between solvers (and with other groups), and anything else runs a random instance. Only the
+standard library and matplotlib (for the plot) are used.
 
-Alternatively, if you are interested in evolutionary AI approaches, you can review `genetic_algorithm.py`.
+## How the final solver works
 
----
+`3optmodified_final.py` does three things:
 
-## File Overview
+1. **Farthest Insertion** for the starting tour: take a start city and the city farthest from it,
+   then keep adding the city farthest from the tour at the place where it lengthens the tour the
+   least. This gives a decent outline straight away.
+2. **3-Opt** to improve it: remove three edges and reconnect the pieces in the best of the possible
+   ways, repeated until no move shortens the tour. 3-Opt fixes things that 2-Opt can't (2-Opt only
+   removes two edges at a time, which untangles crossings but gets stuck quickly).
+3. **Double-Bridge kicks** (Iterated Local Search): once 3-Opt is stuck, cut the best tour into four
+   segments, reorder them and run 3-Opt again. A double bridge is a change 3-Opt can't undo in one
+   move, so the search really leaves the local minimum. As long as the kicks keep finding shorter
+   tours it keeps kicking; when one doesn't, it starts over from the next city.
 
-### Base Algorithms & Templates
-*   **`starting_point.py`**
-    The initial, empty template file provided at the start of the project containing only the base `TSPEnvironment` class.
-*   **`2opt.py`**
-    A raw implementation of the 2-Opt local search algorithm. It successfully untangles basic crossing lines but gets stuck in local minimums easily.
-*   **`3opt.py`**
-    A heavier implementation utilizing 3-Opt edge-swapping. It achieves significantly lower distances than 2-Opt but scales poorly on larger datasets.
-*   **`genetic_algorithm.py`**
-    An evolutionary approach to the problem using Tournament Selection, Order Crossover (OX), and Inversion Mutation. It explores the map differently than the mathematical solvers but struggles to maintain structural efficiency compared to 3-Opt.
+It does this with every city as the start city and keeps the best tour overall.
 
-### The Modifications (Progression & Improvements)
-*   **`2optmodified.py`**
-    An upgraded 2-Opt solver paired with Iterated Local Search (ILS), utilizing Double-Bridge kicks to escape local minimums and find better global routes.
-*   **`3optmodified.py`**
-    An initial attempt at improving the 3-Opt logic, incorporating Farthest Insertion for better starting states and Double-Bridge kicks.
-*   **`3optmodified_v2.py`**
-    A refined version of the modified 3-Opt logic, optimizing the search loops. This version does *not* include the safety timer.
-*   **`dynamic_hybrid.py`**
-    An adaptive solver designed to change its strategy based on dataset size. It uses heavy 3-Opt for small maps ($N \le 50$) and drops down to fast 2-Opt for larger maps to survive execution timeouts.
+3-Opt is slow on big maps (each pass is O(n³)), so the whole search runs on a **60-second timer**
+(`TIME_LIMIT`, easy to change). When the time is up it returns the best tour found so far, so it
+always gives an answer, and on small maps it simply finishes earlier.
 
-### The Final Deliverable
-*   **`3optmodified_final.py`**
-    The ultimate, competition-ready solver. It perfects the logic of the modified 3-Opt algorithm and wraps the search in a strict timer. You can safely unleash this on massive, unknown datasets—it will continually optimize the route until the timer triggers, guaranteeing a safe, heavily optimized submission.
+## What I tried
+
+| File | Idea | What I learned |
+|---|---|---|
+| `starting_point.py` | the empty starter from the teacher (`TSPEnvironment` only) | |
+| `2opt.py` | plain 2-Opt local search | fast and removes crossing lines, but stops at the first local minimum |
+| `3opt.py` | plain 3-Opt local search | much shorter tours than 2-Opt, but scales badly with the number of cities |
+| `genetic_algorithm.py` | evolution: tournament selection, Order Crossover (OX), inversion mutation | a different kind of search: a population of tours instead of improving one |
+| `2optmodified.py` | 2-Opt + Iterated Local Search with Double-Bridge kicks | the kicks escape the local minima that stopped plain 2-Opt |
+| `3optmodified.py` | 3-Opt + Farthest Insertion start + Double-Bridge kicks | first version of the final idea |
+| `3optmodified_v2.py` | the same with faster search loops | no time limit, so it can run for too long on big maps |
+| `dynamic_hybrid.py` | 3-Opt up to 50 cities, 2-Opt above that, 55 s safety stop | adapts to the map size to avoid timeouts on big maps |
+| **`3optmodified_final.py`** | **v2's logic with a 60 s timer** | **the final solver** |
+
+`TSP_presentation.pptx` is the presentation of the results.
