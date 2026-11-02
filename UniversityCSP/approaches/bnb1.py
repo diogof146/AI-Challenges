@@ -1,0 +1,385 @@
+"""bnb1: depth-first branch and bound over start slots (rooms checked exactly at leaves).
+
+Model: one variable per course; value = start slot (room decided separately). Bitmask state
+per teacher / group; forward checking on teacher, group and per-slot room counts; MRV.
+Bound: per person, current days+span cost plus the cheapest way to fit the remaining load
+into that person's free slots (per-day increment tables + a small DP over days).
+"""
+
+
+def student_scheduler(problem, time_limit=3.0):
+    import time
+    clock = time.perf_counter
+    t_begin = clock()
+    deadline = t_begin + time_limit
+
+    courses = {c["id"]: c for c in problem["courses"]}
+    cids = list(courses)
+    n = len(cids)
+    if n == 0:
+        return {}
+    slots = problem["slots"]
+    S = len(slots)
+    availability = problem["availability"]
+
+    # ---- official unary domain, rebuilt faithfully ----
+    def block_of(start, dur):
+        if not 0 <= start < S or start + dur > S:
+            return ()
+        blk = tuple(range(start, start + dur))
+        first = slots[start]
+        for off, s in enumerate(blk):
+            if slots[s]["day"] != first["day"] or slots[s]["start"] != first["start"] + 2 * off:
+                return ()
+        return blk
+
+    room_index = {}
+    room_names = []
+    for r in problem["rooms"]:
+        if isinstance(r["id"], str) and r["id"] not in room_index:
+            room_index[r["id"]] = len(room_names)
+            room_names.append(r["id"])
+    day_index = {}
+    for s in slots:
+        day_index.setdefault(s["day"], len(day_index))
+    order = sorted(range(S), key=lambda i: (day_index[slots[i]["day"]], i))
+    pos = [0] * S
+    for k, i in enumerate(order):
+        pos[i] = k
+    n_days = len(day_index)
+    day_off = [0] * n_days
+    day_len = [0] * n_days
+    for k, i in enumerate(order):
+        d = day_index[slots[i]["day"]]
+        if day_len[d] == 0:
+            day_off[d] = k
+        day_len[d] += 1
+    day_full = [(1 << day_len[d]) - 1 for d in range(n_days)]
+    day_hours = [[slots[i]["start"] for i in order[day_off[d]:day_off[d] + day_len[d]]]
+                 for d in range(n_days)]
+    slot_day = [0] * S  # internal index -> day
+    for d in range(n_days):
+        for k in range(day_off[d], day_off[d] + day_len[d]):
+            slot_day[k] = d
+
+    teachers, groups = {}, {}
+    c_t, c_g, c_dur, c_start, c_elig, c_orig = [], [], [], [], [], []
+    for cid in cids:
+        c = courses[cid]
+        dur = c["duration"]
+        avail = set(availability.get(c["teacher"], ()))
+        elig = 0
+        for r in problem["rooms"]:
+            if r["type"] == c["room_type"] and not r["capacity"] < c["students"] and r["id"] in room_index:
+                elig |= 1 << room_index[r["id"]]
+        smask = 0
+        orig = {}
+        if elig and type(dur) is int and dur > 0:
+            for s in range(S):
+                blk = block_of(s, dur)
+                if blk and set(blk) <= avail:
+                    smask |= 1 << pos[s]
+                    orig[pos[s]] = s
+        if not smask:
+            return {}
+        c_t.append(teachers.setdefault(c["teacher"], len(teachers)))
+        c_g.append(groups.setdefault(c["group"], len(groups)))
+        c_dur.append(dur)
+        c_start.append(smask)
+        c_elig.append(elig)
+        c_orig.append(orig)
+    nT, nG = len(teachers), len(groups)
+    nP = nT + nG
+    # persons: teachers 0..nT-1, groups nT..nP-1
+    c_pt = c_t
+    c_pg = [nT + g for g in c_g]
+    p_courses = [[] for _ in range(nP)]
+    for c in range(n):
+        p_courses[c_pt[c]].append(c)
+        p_courses[c_pg[c]].append(c)
+    p_load = [sum(c_dur[c] for c in p_courses[p]) for p in range(nP)]
+
+    def occ_bits(c, i):
+        return ((1 << c_dur[c]) - 1) << i
+
+    def expand(c, starts):
+        m = starts
+        for k in range(1, c_dur[c]):
+            m |= starts << k
+        return m
+
+    p_avail = [0] * nP
+    for c in range(n):
+        u = expand(c, c_start[c])
+        p_avail[c_pt[c]] |= u
+        p_avail[c_pg[c]] |= u
+
+    # ---- per-day cost tables ----
+    def popcount(x):
+        return bin(x).count("1")
+
+    table_cache = {}
+
+    def day_tables(hours):
+        key = tuple(hours)
+        if key in table_cache:
+            return table_cache[key]
+        k = len(hours)
+        size = 1 << k
+        cost = [0] * size
+        V = [0] * size
+        for m in range(1, size):
+            hs = {hours[j] for j in range(k) if m >> j & 1}
+            cost[m] = 1 + (max(hs) + 2 - min(hs)) // 2 - len(hs)
+            V[m] = cost[m] + popcount(m)
+        inc = None
+        if k <= 8:
+            inc = [None] * (size * size)
+            for m in range(size):
+                comp = (size - 1) & ~m
+                f = comp
+                while True:
+                    best = [None] * (popcount(f) + 1)
+                    x = f
+                    while True:
+                        j = popcount(x)
+                        v = V[m | x] - V[m]
+                        if best[j] is None or v < best[j]:
+                            best[j] = v
+                        if x == 0:
+                            break
+                        x = (x - 1) & f
+                    inc[(m << k) | f] = tuple(best)
+                    if f == 0:
+                        break
+                    f = (f - 1) & comp
+        table_cache[key] = (cost, V, inc)
+        return table_cache[key]
+
+    D_cost, D_V, D_inc = [], [], []
+    for d in range(n_days):
+        cst, V, inc = day_tables(day_hours[d])
+        D_cost.append(cst)
+        D_V.append(V)
+        D_inc.append(inc)
+
+    INF = float("inf")
+    memo = {}
+
+    def extra_of(occ, free, rem):
+        if rem == 0:
+            return 0
+        key = (occ, free, rem)
+        r = memo.get(key)
+        if r is not None:
+            return r
+        best = [0] + [INF] * rem
+        for d in range(n_days):
+            f = (free >> day_off[d]) & day_full[d]
+            if not f:
+                continue
+            m = (occ >> day_off[d]) & day_full[d]
+            inc = D_inc[d]
+            if inc is None:
+                incs = (0,) * (popcount(f) + 1)
+            else:
+                incs = inc[(m << day_len[d]) | f]
+            new = best[:]
+            for have in range(rem):
+                bh = best[have]
+                if bh == INF:
+                    continue
+                for j in range(1, len(incs)):
+                    if have + j > rem:
+                        break
+                    v = bh + incs[j]
+                    if v < new[have + j]:
+                        new[have + j] = v
+            best = new
+        r = best[rem]
+        memo[key] = r
+        return r
+
+    def person_V(occ):
+        tot = 0
+        for d in range(n_days):
+            m = (occ >> day_off[d]) & day_full[d]
+            if m:
+                tot += D_V[d][m]
+        return tot
+
+    # ---- per-slot room counting (Hall condition on eligibility sets) ----
+    elig_sets = sorted(set(c_elig))
+    cons = []  # (mask, capacity)
+    for e in elig_sets:
+        cons.append((e, popcount(e)))
+    c_cons = [[j for j, (e, cap) in enumerate(cons) if c_elig[c] & ~e == 0] for c in range(n)]
+    cons_cnt = [[0] * S for _ in cons]
+    cons_full = [0] * len(cons)
+
+    # ---- search state ----
+    occ_p = [0] * nP
+    rem_p = p_load[:]
+    V_p = [0] * nP
+    ex_p = [extra_of(0, p_avail[p], rem_p[p]) for p in range(nP)]
+    if any(e == INF for e in ex_p):
+        return {}
+    start_of = [-1] * n
+    const_L = sum(p_load)
+    root_lb = sum(ex_p) - const_L
+    state = {"best": INF, "sol": None, "nodes": 0, "proven": False}
+    unassigned = set(range(n))
+
+    class Timeout(Exception):
+        pass
+
+    def rooms_for(assign):
+        # exact room assignment per day for a complete time assignment
+        result = {}
+        by_day = {}
+        for c in range(n):
+            i = assign[c]
+            by_day.setdefault(slot_day[i], []).append(c)
+        for d, cs in by_day.items():
+            cs.sort(key=lambda c: (popcount(c_elig[c]), -c_dur[c]))
+            used = {}
+            choice = {}
+
+            def bt(k):
+                if k == len(cs):
+                    return True
+                c = cs[k]
+                b = occ_bits(c, assign[c])
+                e = c_elig[c]
+                r = 0
+                while e:
+                    if e & 1:
+                        if not used.get(r, 0) & b:
+                            used[r] = used.get(r, 0) | b
+                            choice[c] = r
+                            if bt(k + 1):
+                                return True
+                            used[r] ^= b
+                    e >>= 1
+                    r += 1
+                return False
+
+            if not bt(0):
+                return None
+            result.update(choice)
+        return result
+
+    def dfs():
+        state["nodes"] += 1
+        if state["nodes"] & 255 == 0 and clock() > deadline:
+            raise Timeout
+        if not unassigned:
+            total = sum(V_p) - const_L
+            if total < state["best"]:
+                rooms = rooms_for(start_of)
+                if rooms is not None:
+                    state["best"] = total
+                    state["sol"] = (start_of[:], rooms)
+            return
+        # MRV with forward checking
+        pick = -1
+        pick_dom = 0
+        pick_size = 1 << 30
+        for c in unassigned:
+            B = occ_p[c_pt[c]] | occ_p[c_pg[c]]
+            for j in c_cons[c]:
+                B |= cons_full[j]
+            Bx = B
+            for k in range(1, c_dur[c]):
+                Bx |= B >> k
+            dom = c_start[c] & ~Bx
+            if not dom:
+                return
+            sz = popcount(dom)
+            if sz < pick_size:
+                pick, pick_dom, pick_size = c, dom, sz
+        c = pick
+        pt, pg = c_pt[c], c_pg[c]
+        base = sum(V_p) + sum(ex_p) - const_L
+        cand = []
+        dom = pick_dom
+        while dom:
+            low = dom & -dom
+            i = low.bit_length() - 1
+            dom ^= low
+            b = occ_bits(c, i)
+            d = slot_day[i]
+            sh, fu, Vd = day_off[d], day_full[d], D_V[d]
+            mt = (occ_p[pt] >> sh) & fu
+            mg = (occ_p[pg] >> sh) & fu
+            bb = b >> sh
+            dvt = Vd[mt | bb] - Vd[mt]
+            dvg = Vd[mg | bb] - Vd[mg]
+            nt = occ_p[pt] | b
+            ng = occ_p[pg] | b
+            et = extra_of(nt, p_avail[pt] & ~nt, rem_p[pt] - c_dur[c])
+            eg = extra_of(ng, p_avail[pg] & ~ng, rem_p[pg] - c_dur[c])
+            lb = base + dvt + dvg + et + eg - ex_p[pt] - ex_p[pg]
+            if lb < state["best"]:
+                cand.append((lb, i, dvt, dvg, et, eg))
+        cand.sort()
+        unassigned.discard(c)
+        for lb, i, dvt, dvg, et, eg in cand:
+            if lb >= state["best"]:
+                break
+            b = occ_bits(c, i)
+            # room counters
+            changed = []
+            for j in c_cons[c]:
+                cap = cons[j][1]
+                cnt = cons_cnt[j]
+                for k in range(i, i + c_dur[c]):
+                    cnt[k] += 1
+                    if cnt[k] == cap:
+                        cons_full[j] |= 1 << k
+                        changed.append((j, k))
+            old_t, old_g = ex_p[pt], ex_p[pg]
+            occ_p[pt] |= b
+            occ_p[pg] |= b
+            rem_p[pt] -= c_dur[c]
+            rem_p[pg] -= c_dur[c]
+            V_p[pt] += dvt
+            V_p[pg] += dvg
+            ex_p[pt], ex_p[pg] = et, eg
+            start_of[c] = i
+            try:
+                dfs()
+            finally:
+                start_of[c] = -1
+                ex_p[pt], ex_p[pg] = old_t, old_g
+                V_p[pt] -= dvt
+                V_p[pg] -= dvg
+                rem_p[pt] += c_dur[c]
+                rem_p[pg] += c_dur[c]
+                occ_p[pt] ^= b
+                occ_p[pg] ^= b
+                for j in c_cons[c]:
+                    cnt = cons_cnt[j]
+                    for k in range(i, i + c_dur[c]):
+                        cnt[k] -= 1
+                for j, k in changed:
+                    cons_full[j] &= ~(1 << k)
+            if state["best"] <= root_lb:
+                break
+        unassigned.add(c)
+
+    try:
+        dfs()
+        state["proven"] = True
+    except Timeout:
+        pass
+    if state["sol"] is None:
+        return {}
+    starts, rooms = state["sol"]
+    out = {}
+    for c in range(n):
+        out[cids[c]] = (room_names[rooms[c]], c_orig[c][starts[c]])
+    student_scheduler.info = {"nodes": state["nodes"], "proven": state["proven"],
+                              "best": state["best"], "root_lb": root_lb,
+                              "time": clock() - t_begin}
+    return out
