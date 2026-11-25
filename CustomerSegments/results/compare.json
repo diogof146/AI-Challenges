@@ -1,0 +1,286 @@
+{
+ "public": {
+  "k": 4,
+  "prep": {
+   "all 8 columns, standardised": {
+    "kmeans": 0.3370239601861931,
+    "gmm": 0.7578942974125809
+   },
+   "5 behaviour columns, standardised": {
+    "kmeans": 0.2583273085472357,
+    "gmm": 0.8140192398555313
+   },
+   "log of the skewed ones, standardised": {
+    "kmeans": 0.6778876645867447,
+    "gmm": 0.8378353699860899
+   },
+   "Yeo-Johnson, standardised": {
+    "kmeans": 0.7584141275794617,
+    "gmm": 0.8449271479622981
+   },
+   "log, standardised, legacy as 0/1 columns": {
+    "kmeans": 0.8862281384371827,
+    "gmm": 0.5787527523710924
+   },
+   "units of the spread inside a segment": {
+    "kmeans": 0.8533749297210454,
+    "gmm": 0.8491947725847836
+   }
+  },
+  "choose": {
+   "KMeans, elbow (log)": [
+    4,
+    0.6778876645867447
+   ],
+   "KMeans, silhouette (log)": [
+    2,
+    0.17474990031859292
+   ],
+   "KMeans, Calinski-Harabasz (log)": [
+    3,
+    0.47324400181109766
+   ],
+   "KMeans, Davies-Bouldin (log)": [
+    2,
+    0.17474990031859292
+   ],
+   "KMeans, gap statistic (log)": [
+    5,
+    0.5083715638728753
+   ],
+   "Gaussian mixture diag, BIC (log)": [
+    4,
+    0.8378353699860899
+   ],
+   "Gaussian mixture diag, AIC (log)": [
+    8,
+    0.44735482961306067
+   ],
+   "Gaussian mixture full, BIC (log)": [
+    4,
+    0.8399712749294471
+   ],
+   "Gaussian mixture full, AIC (log)": [
+    5,
+    0.5921838988839823
+   ],
+   "KMeans, elbow (spread)": [
+    4,
+    0.8533749297210454
+   ],
+   "KMeans, silhouette (spread)": [
+    2,
+    0.17474990031859292
+   ],
+   "KMeans, Calinski-Harabasz (spread)": [
+    4,
+    0.8533749297210454
+   ],
+   "KMeans, Davies-Bouldin (spread)": [
+    2,
+    0.17474990031859292
+   ],
+   "KMeans, gap statistic (spread)": [
+    4,
+    0.8533749297210454
+   ],
+   "Gaussian mixture diag, BIC (spread)": [
+    4,
+    0.8491947725847836
+   ],
+   "Gaussian mixture diag, AIC (spread)": [
+    5,
+    0.8411539142300838
+   ],
+   "Gaussian mixture full, BIC (spread)": [
+    3,
+    0.637136383026553
+   ],
+   "Gaussian mixture full, AIC (spread)": [
+    4,
+    0.8307749815545519
+   ],
+   "our mixture, evidence, without the codes": [
+    4,
+    0.8405607401625579
+   ],
+   "our mixture, evidence": [
+    4,
+    0.9124060507760527
+   ]
+  },
+  "kmeans_by_k": {
+   "all 8 columns, standardised": {
+    "2": 0.17474990031859292,
+    "3": 0.5150089023952229,
+    "4": 0.3370239601861931,
+    "5": 0.258022546367815,
+    "6": 0.22300278046945254,
+    "7": 0.20945678910602955,
+    "8": 0.16189911482508898,
+    "9": 0.2090735448128896
+   },
+   "5 behaviour columns, standardised": {
+    "2": 0.17474990031859292,
+    "3": 0.43008457034153524,
+    "4": 0.2583273085472357,
+    "5": 0.21024652397736582,
+    "6": 0.23611172647768558,
+    "7": 0.24023310563250777,
+    "8": 0.22527332526166158,
+    "9": 0.21747169388916474
+   },
+   "log of the skewed ones, standardised": {
+    "2": 0.17474990031859292,
+    "3": 0.47324400181109766,
+    "4": 0.6778876645867447,
+    "5": 0.5083715638728753,
+    "6": 0.3941700951690484,
+    "7": 0.38469314759072315,
+    "8": 0.32053106447159924,
+    "9": 0.328091503272897
+   },
+   "Yeo-Johnson, standardised": {
+    "2": 0.3813316998777251,
+    "3": 0.5078714796362098,
+    "4": 0.7584141275794617,
+    "5": 0.5718799903326168,
+    "6": 0.4674139212626322,
+    "7": 0.41225840409263387,
+    "8": 0.38944778437543387,
+    "9": 0.3357979784555305
+   },
+   "log, standardised, legacy as 0/1 columns": {
+    "2": 0.17474990031859292,
+    "3": 0.6071319247174886,
+    "4": 0.8862281384371827,
+    "5": 0.6642047010434567,
+    "6": 0.5643485284409543,
+    "7": 0.49556192282219996,
+    "8": 0.43593998139833834,
+    "9": 0.3837170293166024
+   },
+   "units of the spread inside a segment": {
+    "2": 0.17474990031859292,
+    "3": 0.6387513300111567,
+    "4": 0.8533749297210454,
+    "5": 0.6074585909700976,
+    "6": 0.4867348527854098,
+    "7": 0.4669570510858402,
+    "8": 0.40011632298397415,
+    "9": 0.3505881170355711
+   }
+  }
+ },
+ "simulated": {
+  "tables": 150,
+  "prep": {
+   "all 8 columns, standardised": {
+    "kmeans": 0.6524289829153429,
+    "gmm": 0.7194092373781906
+   },
+   "5 behaviour columns, standardised": {
+    "kmeans": 0.629304266778413,
+    "gmm": 0.810185328004378
+   },
+   "log of the skewed ones, standardised": {
+    "kmeans": 0.7595202202665722,
+    "gmm": 0.8655203556942458
+   },
+   "Yeo-Johnson, standardised": {
+    "kmeans": 0.7606218127030989,
+    "gmm": 0.8644143219996313
+   },
+   "log, standardised, legacy as 0/1 columns": {
+    "kmeans": 0.8673308425213584,
+    "gmm": 0.6095395788008972
+   },
+   "units of the spread inside a segment": {
+    "kmeans": 0.866350139849432,
+    "gmm": 0.8801841801083329
+   }
+  },
+  "choose": {
+   "KMeans, elbow (log)": {
+    "right_k": 0.28,
+    "ari": 0.6676795226544058
+   },
+   "KMeans, silhouette (log)": {
+    "right_k": 0.38,
+    "ari": 0.6611143333249707
+   },
+   "KMeans, Calinski-Harabasz (log)": {
+    "right_k": 0.28,
+    "ari": 0.6010166127055195
+   },
+   "KMeans, Davies-Bouldin (log)": {
+    "right_k": 0.3333333333333333,
+    "ari": 0.6633679739887293
+   },
+   "KMeans, gap statistic (log)": {
+    "right_k": 0.49333333333333335,
+    "ari": 0.7159202094370674
+   },
+   "Gaussian mixture diag, BIC (log)": {
+    "right_k": 0.8533333333333334,
+    "ari": 0.8676357829266172
+   },
+   "Gaussian mixture diag, AIC (log)": {
+    "right_k": 0.1,
+    "ari": 0.6689535571324984
+   },
+   "Gaussian mixture full, BIC (log)": {
+    "right_k": 0.37333333333333335,
+    "ari": 0.7654938719237846
+   },
+   "Gaussian mixture full, AIC (log)": {
+    "right_k": 0.17333333333333334,
+    "ari": 0.6532545808913656
+   },
+   "KMeans, elbow (spread)": {
+    "right_k": 0.36,
+    "ari": 0.7510923368380357
+   },
+   "KMeans, silhouette (spread)": {
+    "right_k": 0.2733333333333333,
+    "ari": 0.5704470744372294
+   },
+   "KMeans, Calinski-Harabasz (spread)": {
+    "right_k": 0.28,
+    "ari": 0.5655725687446772
+   },
+   "KMeans, Davies-Bouldin (spread)": {
+    "right_k": 0.30666666666666664,
+    "ari": 0.6046684206391746
+   },
+   "KMeans, gap statistic (spread)": {
+    "right_k": 0.7533333333333333,
+    "ari": 0.8254237265138257
+   },
+   "Gaussian mixture diag, BIC (spread)": {
+    "right_k": 0.86,
+    "ari": 0.8744867252560133
+   },
+   "Gaussian mixture diag, AIC (spread)": {
+    "right_k": 0.26,
+    "ari": 0.7246003881308699
+   },
+   "Gaussian mixture full, BIC (spread)": {
+    "right_k": 0.29333333333333333,
+    "ari": 0.7359688138315829
+   },
+   "Gaussian mixture full, AIC (spread)": {
+    "right_k": 0.3333333333333333,
+    "ari": 0.7351599616737078
+   },
+   "our mixture, evidence, without the codes": {
+    "right_k": 0.9933333333333333,
+    "ari": 0.8900603484645637
+   },
+   "our mixture, evidence": {
+    "right_k": 1.0,
+    "ari": 0.9443010392545765
+   }
+  }
+ }
+}
