@@ -1,8 +1,8 @@
 """Build the submission: the teacher's starter with only the STUDENT SECTION replaced.
 
-    python build_submission.py                  # approaches/mixture.py -> Segments.py + the W10 file
+    python build_submission.py                  # approaches/mixture.py -> Segments.py
     python build_submission.py X out.py         # approaches/X.py -> out.py
-    python build_submission.py --check          # are Segments.py and the W10 file up to date?
+    python build_submission.py --check          # is Segments.py up to date?
 
 Everything outside the section stays byte for byte Segments_original.py. The result is then verified:
 same text outside the section, it compiles, the signatures are the starter's, each function also works
@@ -22,7 +22,6 @@ import pandas as pd
 
 import common
 
-SUBMISSION = "AI_2026_G07_51084_51529_51258_W10.py"
 
 
 def module_from(text, name="built"):
@@ -64,7 +63,7 @@ def verify(text, approach):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     approach = args[0] if args else "mixture"
-    targets = [args[1]] if len(args) > 1 else ["Segments.py", SUBMISSION]
+    targets = [args[1]] if len(args) > 1 else ["Segments.py"]
     text = common.build_text(common.resolve(approach)[0])
     if "--check" in sys.argv:
         for t in targets:

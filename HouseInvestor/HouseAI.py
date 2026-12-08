@@ -579,9 +579,7 @@ def choose_houses(predicted_values: np.ndarray, asking_prices: np.ndarray,
                     elif old:
                         count[i] = len(old)
                         total[i] = sum(math.log(a) - 0.03 for a in old)
-            # The census writes 500,001 for every block above 500,000, and the training data has none of them.
-            # If the private blocks do include them, asking prices above 500,000 become common (otherwise
-            # about one listing in 120): then the part of the Student-t above the grid counts as 500,001.
+
             book = globals().setdefault("_house_book", [set(), 0, 0]) if cfg["memory"] else [set(), 0, 0]
             for p, a in zip(pred[usable].tolist(), ask[usable].tolist()):
                 if (p, a) not in book[0] and len(book[0]) < 10 ** 6:

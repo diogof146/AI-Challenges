@@ -1,9 +1,9 @@
 """Build the submission: the teacher's starter with only the STUDENT SECTION replaced.
 
-    python build_submission.py                  # approaches/investor2.py -> HouseAI.py + the W09 file
+    python build_submission.py                  # approaches/investor2.py -> HouseAI.py
     python build_submission.py --no-memory      # same, without the memory of earlier listings
     python build_submission.py X out.py         # approaches/X.py -> out.py
-    python build_submission.py --check          # are HouseAI.py and the W09 file up to date?
+    python build_submission.py --check          # is HouseAI.py up to date?
 
 The section comes from the approach file, with its helpers copied into each function that uses
 them. Everything else is byte for byte HouseAI_original.py. The result is then verified: same text
@@ -20,7 +20,6 @@ from contextlib import redirect_stdout
 
 import common
 
-SUBMISSION = "AI_2026_G07_51084_51529_51258_W09.py"
 MEMORY_ON = '"memory": True'
 
 
@@ -81,7 +80,7 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     memory = "--no-memory" not in sys.argv
     approach = args[0] if args else "investor2"
-    targets = [args[1]] if len(args) > 1 else ["HouseAI.py", SUBMISSION]
+    targets = [args[1]] if len(args) > 1 else ["HouseAI.py"]
     text = build(approach, memory)
     if "--check" in sys.argv:
         for t in targets:

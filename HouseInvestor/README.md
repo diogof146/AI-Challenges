@@ -14,11 +14,10 @@ The ranking is: (1) number of valid runs out of 60 (20 markets × budgets of 1, 
 The limits are 120 s for training and 30 s each for all predictions and all choices, and only
 numpy, pandas and scikit-learn regressors are allowed.
 
-The submitted file is `AI_2026_G07_51084_51529_51258_W09.py`, a copy of `HouseAI.py`: the
-teacher's starter with only the STUDENT SECTION filled in. It is generated from
-`approaches/investor2.py` by `build_submission.py`, which checks that everything outside the
-student section is unchanged and that each of the three functions also works when it is taken out
-of the file on its own.
+The submitted file is `HouseAI.py`, renamed `AI_2026_G07_<N1>_<N2>_<N3>_W09.py`: the teacher's
+starter with only the STUDENT SECTION filled in. It is generated from `approaches/investor2.py` by
+`build_submission.py`, which checks that everything outside the student section is unchanged and
+that each of the three functions also works when it is taken out of the file on its own.
 
 ## Running it
 
@@ -247,7 +246,6 @@ if it gained at least 0.03 and was positive on at least three of the four.
 | File | What it is |
 |---|---|
 | `HouseAI.py` | **The submission** (generated) |
-| `AI_2026_G07_51084_51529_51258_W09.py` | The same file under the name it is submitted with |
 | `HouseAI_original.py` | The teacher's starter, untouched |
 | `PL_09.pdf` | The assignment |
 | `approaches/` | `investor2.py` (the agent), `investor.py` (its first version), `inv2.py` to `inv13.py` (versions with options, for the experiments), `ratio.py` (ordinary models and ranking rules), `starter.py` |

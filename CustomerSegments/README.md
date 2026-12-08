@@ -11,10 +11,10 @@ the true segments, only for testing.
 The ranking is the mean Adjusted Rand Index (ARI) over private tables, × 100 with two decimals. A table
 counts 0 if the code fails or needs more than about 20 seconds.
 
-The submitted file is `AI_2026_G07_51084_51529_51258_W10.py`, a copy of `Segments.py`: the teacher's
+The submitted file is `Segments.py`, renamed `AI_2026_G07_<N1>_<N2>_<N3>_W10.py`: the teacher's
 starter with only the STUDENT SECTION filled in. It is generated from `approaches/mixture.py` by
-`build_submission.py`, which checks that everything else is unchanged and that each function also works
-when it is taken out of the file on its own.
+`build_submission.py`, which checks that everything else is unchanged and that each function also
+works when it is taken out of the file on its own.
 
 ## Running it
 
@@ -182,7 +182,6 @@ simulated ones:
 | File | What it is |
 |---|---|
 | `Segments.py` | **The submission** (generated) |
-| `AI_2026_G07_51084_51529_51258_W10.py` | The same file under the name it is submitted with |
 | `Segments_original.py` | The teacher's starter, untouched |
 | `PL_10.pdf` | The assignment |
 | `approaches/` | `mixture.py` (the agent), `gmm.py`, `kmeans.py`, `starter.py` |

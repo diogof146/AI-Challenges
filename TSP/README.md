@@ -6,8 +6,9 @@ comes back to the start, as short as possible. `env.evaluate(tour)` gives its le
 it.
 
 This was the first challenge, and I worked on it by writing one solver, seeing where it fell short
-and writing the next one. Every file is a complete, runnable copy of the starter (`starting_point.py`)
-with its own `student_solver`, so each step of that progression is kept.
+and writing the next one. Every file is a complete, runnable copy of the starter
+(`starting_point.py`) with its own `student_solver`, so each step of that progression is kept. The
+submitted solver is `3optmodified_final.py`.
 
 ## Running it
 

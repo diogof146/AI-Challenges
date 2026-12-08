@@ -11,12 +11,11 @@ mean gap `100 × (makespan / lower bound - 1)`, where the lower bound is the lon
 busiest machine. Each run has 2 seconds including the import, and the time is not part of the
 score, so the solver uses all of the `time_limit` it is given.
 
-The submitted file is `AI_2026_G07_51084_51529_51258_W08.py`, a copy of `JobShopMH.py`: the
-teacher's starter with only the STUDENT SECTION filled in. It is generated from
-`approaches/submission.py` by `build_submission.py`, which checks that everything outside the
-student section is unchanged. The whole solver is inside `student_solver`, helpers and imports
-included. Each call also prints two lines of a song before it starts, a joke for the classroom
-tournament.
+The submitted file is `JobShopMH.py`, renamed `AI_2026_G07_<N1>_<N2>_<N3>_W08.py`: the teacher's
+starter with only the STUDENT SECTION filled in. It is generated from `approaches/submission.py` by
+`build_submission.py`, which checks that everything outside the student section is unchanged. The
+whole solver is inside `student_solver`, helpers and imports included. Each call also prints two
+lines of a song before it starts, a joke for the classroom tournament.
 
 ## Running it
 
@@ -185,7 +184,6 @@ example `bench.py "ts5+nbr=n7+tmin=7+tmax=11"`. `ts8` to `ts15` add the restart 
 | File | What it is |
 |---|---|
 | `JobShopMH.py` | **The submission** (generated) |
-| `AI_2026_G07_51084_51529_51258_W08.py` | The same file under the name it was submitted with |
 | `JobShopMH_original.py` | The teacher's starter, untouched |
 | `PL_08.pdf` | The assignment |
 | `approaches/` | `submission.py` and every earlier version and experiment (`sub7`: the same search before the last speed changes) |

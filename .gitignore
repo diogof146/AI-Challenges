@@ -2,3 +2,4 @@
 __pycache__/
 *.pyc
 TicTacToe/third_party/
+.venv/

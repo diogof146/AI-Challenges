@@ -3,7 +3,7 @@
 All commands run from the Chess folder:
 
 ```
-cd ~/Documents/Docs/Uni/5thSem/AI/AIProject/Chess
+cd ChessRL
 ```
 
 ## Start
