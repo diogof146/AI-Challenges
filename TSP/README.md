@@ -53,6 +53,31 @@ always gives an answer, and on small maps it simply finishes earlier.
 | `3optmodified.py` | 3-Opt + Farthest Insertion start + Double-Bridge kicks | first version of the final idea |
 | `3optmodified_v2.py` | the same with faster search loops | no time limit, so it can run for too long on big maps |
 | `dynamic_hybrid.py` | 3-Opt up to 50 cities, 2-Opt above that, 55 s safety stop | adapts to the map size to avoid timeouts on big maps |
-| **`3optmodified_final.py`** | **v2's logic with a 60 s timer** | **the final solver** |
+| **`3optmodified_final.py`** | **v2's logic with a 60 s timer** | **the submitted solver** |
+| `oropt_final.py` | the same plan with 2-opt + Or-opt instead of 3-opt, extra kicks until 6 s | written after the tournament: same tours, far faster (see below) |
 
 `TSP_presentation.pptx` is the presentation of the results.
+
+## After the tournament
+
+We tied for first place, but the submitted solver went over the time limit (8 s): its 3-opt restarts
+the whole O(n³) scan after every improvement, so with every start city it needs about 5 s on 50
+cities and 31 to 44 s on 75. `oropt_final.py` keeps the same plan (farthest insertion from every
+start city, local search, double-bridge kicks) but the local search is 2-opt + Or-opt (move a run of
+1 to 3 cities elsewhere, possibly reversed), only around each city's 10 nearest neighbours. The time
+left after the last start city goes to more kicks on the best tour, up to 6 s.
+
+Mean tour length, 5 random maps per size (the fixed map for 25), 8 s limit:
+
+| Cities | Submitted, time to finish | Submitted, stopped at 8 s | New, all starts done | New, at 6 s |
+|---|---|---|---|---|
+| 25 | 0.2 s | 434.6 | 0.01 s | 434.6 |
+| 50 | 5.1 s | 551.2 | 0.07 s | 551.2 |
+| 75 | 37.6 s | 680.2 | 0.21 s | 674.8 |
+| 100 | over 8 s | 819.8 | 0.49 s | 801.6 |
+| 150 | over 8 s | 986.6 | 1.54 s | 948.8 |
+| 200 | over 8 s | 1129.8 | 3.58 s | 1064.2 |
+
+```bash
+python3 oropt_final.py
+```
