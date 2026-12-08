@@ -1,0 +1,119 @@
+{
+ "same strategy": {
+  "games": 100000,
+  "draws": 13363,
+  "first player wins": 0.517,
+  "median rounds": 87,
+  "first player wins by first roll": {
+   "2": [
+    0.531,
+    2402
+   ],
+   "3": [
+    0.522,
+    4910
+   ],
+   "4": [
+    0.42,
+    7258
+   ],
+   "5": [
+    0.571,
+    9650
+   ],
+   "6": [
+    0.528,
+    12218
+   ],
+   "7": [
+    0.506,
+    14445
+   ],
+   "8": [
+    0.533,
+    11939
+   ],
+   "9": [
+    0.526,
+    9590
+   ],
+   "10": [
+    0.508,
+    7125
+   ],
+   "11": [
+    0.495,
+    4642
+   ],
+   "12": [
+    0.541,
+    2458
+   ]
+  },
+  "leader in net worth wins, after round": {
+   "1": 0.574,
+   "10": 0.614,
+   "25": 0.709
+  }
+ },
+ "never buy vs always buy, build": {
+  "win": 0.0,
+  "draw": 0.0,
+  "loss": 1.0,
+  "win of decided": 0.0
+ },
+ "always buy, never build vs always buy, build": {
+  "win": 0.071,
+  "draw": 0.368,
+  "loss": 0.56,
+  "win of decided": 0.113
+ },
+ "always buy, build, keep 300 vs always buy, build": {
+  "win": 0.422,
+  "draw": 0.125,
+  "loss": 0.452,
+  "win of decided": 0.483
+ },
+ "buy only orange/red/railroads vs always buy, build": {
+  "win": 0.306,
+  "draw": 0.0,
+  "loss": 0.694,
+  "win of decided": 0.306
+ },
+ "buy only dark blue/green vs always buy, build": {
+  "win": 0.35,
+  "draw": 0.0,
+  "loss": 0.65,
+  "win of decided": 0.35
+ },
+ "build up to 3 houses only vs always buy, build": {
+  "win": 0.399,
+  "draw": 0.152,
+  "loss": 0.449,
+  "win of decided": 0.471
+ },
+ "skip the utilities vs always buy, build": {
+  "win": 0.427,
+  "draw": 0.133,
+  "loss": 0.44,
+  "win of decided": 0.493
+ },
+ "smart jail vs always buy, build": {
+  "win": 0.445,
+  "draw": 0.134,
+  "loss": 0.42,
+  "win of decided": 0.514
+ },
+ "mortgage to build faster vs always buy, build": {
+  "win": 0.491,
+  "draw": 0.162,
+  "loss": 0.346,
+  "win of decided": 0.586
+ },
+ "mortgage to build + smart jail vs always buy, build": {
+  "win": 0.502,
+  "draw": 0.166,
+  "loss": 0.332,
+  "win of decided": 0.602
+ }
+}
